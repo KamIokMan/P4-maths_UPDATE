@@ -1,0 +1,1770 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>軸對稱圖形探究實驗室｜四年級數學</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Font Awesome 圖示庫 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- 載入適合小學生的圓潤中文與數字字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    /* 全局字體與童趣馬卡龍質感設定 */
+    body {
+      font-family: 'Nunito', 'Noto Sans TC', sans-serif;
+      background-color: #eef6fb;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* 自定義滑塊軌道與圓形拇指樣式 */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #bbf7d0;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #15803d;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(21, 128, 61, 0.45);
+      margin-top: -7px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #166534;
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #bbf7d0;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #15803d;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(21, 128, 61, 0.45);
+      transition: transform 0.12s ease;
+    }
+
+    /* 圖形按鈕立體卡片陰影 */
+    .shape-card {
+      box-shadow: 0 3px 0 #e2e8f0;
+      transition: all 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .shape-card:hover {
+      transform: translateY(-2px);
+    }
+    .shape-card:active {
+      transform: translateY(1px);
+    }
+    .shape-card.active {
+      background-color: #fdf2f8;
+      border-color: #f43f8e;
+      box-shadow: 0 4px 0 #f43f8e;
+    }
+
+    /* 彈出動畫 */
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-[#eef6fb] text-slate-800 min-h-screen p-2 sm:p-3 lg:p-4 flex items-center justify-center selection:bg-pink-200">
+
+  <!-- 16:9 課室版主容器（淺藍色虛線圓角邊框） -->
+  <div id="appContainer" class="w-full max-w-[1440px] bg-gradient-to-b from-[#f4fafe] to-[#ffffff] rounded-[28px] border-[3px] border-dashed border-[#8ecae6] shadow-[0_14px_40px_rgba(33,158,188,0.12)] p-3 sm:p-4 lg:p-5 flex flex-col gap-3 sm:gap-4">
+
+    <!-- ==================== 頂部標題與工具列 ==================== -->
+    <header class="flex flex-wrap items-center justify-between gap-3 bg-white/90 backdrop-blur rounded-2xl px-4 py-2.5 shadow-sm border border-sky-100">
+      <div class="flex items-center gap-3">
+        <!-- 蝴蝶對稱圖示徽章 -->
+        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-[#ffb703] via-[#fb8500] to-[#ff7096] flex items-center justify-center shadow-md shrink-0">
+          <svg class="w-7 h-7 sm:w-8 sm:h-8 text-white" viewBox="0 0 36 36" fill="none">
+            <path d="M18 8V28" stroke="#4a1c40" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M18 11C13 5 5 6 6 14C7 19 13 19 18 18C12 19 8 23 10 27C12 30 16 27 18 23" fill="#9b5de5" stroke="#4a1c40" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M18 11C23 5 31 6 30 14C29 19 23 19 18 18C24 19 28 23 26 27C24 30 20 27 18 23" fill="#f15bb5" stroke="#4a1c40" stroke-width="1.8" stroke-linejoin="round"/>
+            <circle cx="11.5" cy="13" r="1.5" fill="#fee440"/>
+            <circle cx="24.5" cy="13" r="1.5" fill="#fee440"/>
+          </svg>
+        </div>
+
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-lg sm:text-xl lg:text-2xl font-black tracking-tight text-slate-800">軸對稱圖形探究實驗室</h1>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-bold bg-[#fff3cd] text-[#b45309] border border-[#fde047]">
+              四年級數學 (16:9 課室版)
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
+            步驟：<span class="font-bold text-[#e63973]">①</span> 選擇圖形 <span class="text-slate-400">→</span> <span class="font-bold text-[#0284c7]">②</span> 拖曳虛線兩端的圓點調整位置 <span class="text-slate-400">→</span> <span class="font-bold text-[#16a34a]">③</span> 拉動滑塊對摺驗證！
+          </p>
+        </div>
+      </div>
+
+      <!-- 右上角功能按鈕群 -->
+      <div class="flex items-center gap-2 sm:gap-2.5 ml-auto">
+        <button id="btnFullscreen" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-[#d8f3dc] hover:bg-[#b7e4c7] text-[#1b4332] border border-[#95d5b2] shadow-sm transition active:scale-95">
+          <i class="fa-solid fa-expand text-emerald-600"></i>
+          <span>全螢幕</span>
+        </button>
+        <button id="btnSound" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-[#e0f2fe] hover:bg-[#bae6fd] text-[#0369a1] border border-[#7dd3fc] shadow-sm transition active:scale-95">
+          <i id="soundIcon" class="fa-solid fa-volume-high text-sky-600"></i>
+          <span id="soundLabel">音效</span>
+        </button>
+        <button id="btnTipsModal" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-[#fef3c7] hover:bg-[#fde68a] text-[#92400e] border border-[#fcd34d] shadow-sm transition active:scale-95">
+          <i class="fa-solid fa-lightbulb text-amber-500"></i>
+          <span>探究小提示</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== 主體內容區（左：圖形選擇與提示 / 右：網格畫布與滑塊） ==================== -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4 items-stretch flex-1">
+
+      <!-- 左側欄：步驟 1 選擇探究圖形 + 圖形小知識卡 -->
+      <aside class="lg:col-span-4 xl:col-span-3 bg-white rounded-3xl p-3.5 sm:p-4 shadow-sm border border-slate-200/80 flex flex-col gap-3">
+        <!-- 標題列 -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-full bg-[#f43f8e] text-white font-black text-sm flex items-center justify-center shadow-sm">1</span>
+            <h2 class="text-base sm:text-lg font-extrabold text-[#e63973]">選擇探究圖形</h2>
+          </div>
+          <span class="text-xs font-bold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-full">共 9 種</span>
+        </div>
+
+        <!-- 9 種圖形網格按鈕 (3x3 佈局) -->
+        <div id="shapeGrid" class="grid grid-cols-3 gap-2 sm:gap-2.5">
+          <!-- 由 JS 動態生成 9 個圖形卡片 -->
+        </div>
+
+        <!-- 底部黃色圖形探究小提示卡（緊貼在選擇探究圖形正下方） -->
+        <div class="bg-[#fffbeb] rounded-2xl p-3.5 border-2 border-[#fde68a] flex flex-col gap-2.5 shadow-inner">
+          <div class="flex items-center justify-between">
+            <h3 id="infoTitle" class="text-base sm:text-lg font-black text-[#b45309]">等邊三角形</h3>
+            <span id="infoAxisCountBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-200/80 text-amber-900">3 條對稱軸</span>
+          </div>
+          <p id="infoDesc" class="text-xs sm:text-sm text-[#78350f] leading-relaxed font-medium">
+            三條邊都一樣長！試試將虛線連住「一個頂點」與「對邊中點」，共有 3 個方向喔！
+          </p>
+          <button id="btnToggleAllAxesLeft" type="button" class="w-full py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm text-amber-950 bg-gradient-to-r from-[#fbbf24] to-[#f59e0b] hover:from-[#f59e0b] hover:to-[#d97706] shadow-[0_4px_0_#b45309] active:translate-y-0.5 active:shadow-[0_2px_0_#b45309] transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-lightbulb text-amber-900"></i>
+            <span id="btnAxesLeftText">顯示該圖所有對稱軸</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- 右側欄：步驟 2 網格畫布與虛線調整 + 步驟 3 滑塊控制摺疊 -->
+      <section class="lg:col-span-8 xl:col-span-9 bg-white rounded-3xl p-3.5 sm:p-4 shadow-sm border border-slate-200/80 flex flex-col gap-3">
+
+        <!-- 步驟 2 頂部控制列 -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-full bg-[#0284c7] text-white font-black text-sm flex items-center justify-center shadow-sm">2</span>
+            <h2 class="text-base sm:text-lg font-extrabold text-[#0369a1] flex items-center gap-1.5">
+              拖曳虛線兩端的
+              <span class="inline-block w-3.5 h-3.5 rounded-full bg-[#f43f8e] ring-4 ring-pink-200"></span>
+              圓點調整位置
+            </h2>
+          </div>
+
+          <!-- 右側快捷工具列 -->
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 cursor-pointer select-none text-xs sm:text-sm font-bold text-slate-700 transition">
+              <input id="chkSnap" type="checkbox" checked class="w-4 h-4 accent-[#f43f8e] rounded cursor-pointer">
+              <i class="fa-solid fa-magnet text-[#f43f8e]"></i>
+              <span>自動吸附</span>
+            </label>
+
+            <button id="btnResetLine" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#eef2ff] hover:bg-[#e0e7ff] text-[#4338ca] border border-[#c7d2fe] text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
+              <i class="fa-solid fa-ruler-vertical"></i>
+              <span>重置豎直虛線</span>
+            </button>
+
+            <button id="btnToggleAllAxesTop" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#fef3c7] hover:bg-[#fde68a] text-[#92400e] border border-[#fcd34d] text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
+              <i class="fa-solid fa-lightbulb text-amber-500"></i>
+              <span id="btnAxesTopText">顯示該圖所有對稱軸</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 網格探究畫布容器 -->
+        <div id="canvasWrapper" class="relative w-full h-[330px] sm:h-[390px] lg:h-[420px] rounded-2xl border-2 border-slate-200 bg-[#fbfdff] overflow-hidden shadow-inner select-none">
+          <canvas id="symmetryCanvas" class="w-full h-full block"></canvas>
+
+          <!-- 左上角即時數據浮動膠囊 -->
+          <div class="absolute top-3 left-3 pointer-events-none flex flex-wrap items-center gap-2 bg-white/95 backdrop-blur px-3 py-1.5 rounded-xl border border-slate-200/90 shadow-sm text-xs sm:text-sm font-bold">
+            <span class="inline-flex items-center gap-1.5 text-slate-600">
+              <i class="fa-solid fa-compass-drafting text-slate-400"></i>
+              虛線角度：<span id="hudAngle" class="text-[#e63973] font-black">90° (豎直)</span>
+            </span>
+            <span class="text-slate-300">|</span>
+            <span class="inline-flex items-center gap-1.5 text-slate-600">
+              <i class="fa-solid fa-layer-group text-slate-400"></i>
+              對摺進度：<span id="hudFold" class="text-[#0284c7] font-black">0%</span>
+            </span>
+          </div>
+
+          <!-- 右上角吸附狀態提示膠囊 -->
+          <div id="snapBadge" class="hidden absolute top-3 right-3 pointer-events-none bg-pink-500 text-white px-3 py-1 rounded-full text-xs font-extrabold shadow-md animate-pop">
+            <i class="fa-solid fa-magnet mr-1"></i> 已吸附關鍵點
+          </div>
+
+          <!-- 底部中央對稱驗證結果回饋橫幅 -->
+          <div id="resultBanner" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 pointer-events-none px-4 py-2 rounded-2xl shadow-lg border-2 text-xs sm:text-sm font-extrabold flex items-center gap-2 whitespace-nowrap animate-pop">
+            <i id="resultIcon" class="fa-solid fa-circle-check text-base"></i>
+            <span id="resultText">太棒了！兩邊完全重合，這是一條對稱軸！</span>
+          </div>
+        </div>
+
+        <!-- ==================== 步驟 3 底部雙卡片控制區 ==================== -->
+        <div class="bg-[#eefaf3] rounded-2xl p-3 sm:p-3.5 border border-[#bbf7d0] grid grid-cols-1 md:grid-cols-12 gap-3">
+
+          <!-- 左側控制卡：旋轉角度微調 -->
+          <div class="md:col-span-5 bg-white rounded-2xl p-3 border border-[#dcfce7] shadow-sm flex flex-col justify-between gap-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-sm sm:text-base font-extrabold text-[#166534]">旋轉角度</span>
+              <div class="flex items-center gap-2">
+                <button id="btnAngleMinus" type="button" class="w-8 h-8 rounded-full bg-[#eefaf3] hover:bg-[#dcfce7] text-[#15803d] font-black text-xs border border-[#bbf7d0] transition active:scale-90">-1</button>
+                <span id="angleReadout" class="min-w-[54px] text-center text-lg sm:text-xl font-black text-[#16a34a]">90°</span>
+                <button id="btnAnglePlus" type="button" class="w-8 h-8 rounded-full bg-[#eefaf3] hover:bg-[#dcfce7] text-[#15803d] font-black text-xs border border-[#bbf7d0] transition active:scale-90">+1</button>
+              </div>
+            </div>
+
+            <!-- 角度滑塊 -->
+            <div class="px-1">
+              <input id="angleSlider" type="range" min="0" max="360" value="90" class="w-full">
+              <div class="flex justify-between text-[11px] font-bold text-slate-400 mt-1">
+                <span>0°</span>
+                <span>90°</span>
+                <span>180°</span>
+                <span>270°</span>
+                <span>360°</span>
+              </div>
+            </div>
+
+            <!-- 角度預設快捷按鈕 -->
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-preset-angle="0" class="preset-angle-btn py-1.5 rounded-xl text-xs font-extrabold bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 transition active:scale-95">水平</button>
+              <button type="button" data-preset-angle="90" class="preset-angle-btn py-1.5 rounded-xl text-xs font-extrabold bg-emerald-50 text-emerald-700 border-emerald-300 transition active:scale-95">豎直</button>
+              <button type="button" data-preset-angle="45" class="preset-angle-btn py-1.5 rounded-xl text-xs font-extrabold bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 transition active:scale-95">45°</button>
+            </div>
+          </div>
+
+          <!-- 右側控制卡：步驟 3 對摺程度（沿虛線摺疊） -->
+          <div class="md:col-span-7 bg-white rounded-2xl p-3 border border-[#dcfce7] shadow-sm flex flex-col justify-between gap-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-[#16a34a] text-white font-black text-xs flex items-center justify-center shadow-sm">3</span>
+                <span class="text-sm sm:text-base font-extrabold text-[#166534]">對摺程度（沿虛線摺疊）</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="btnFoldMinus" type="button" class="w-8 h-8 rounded-full bg-[#eefaf3] hover:bg-[#dcfce7] text-[#15803d] font-black text-xs border border-[#bbf7d0] transition active:scale-90">-1</button>
+                <span id="foldReadout" class="min-w-[54px] text-center text-lg sm:text-xl font-black text-[#16a34a]">0%</span>
+                <button id="btnFoldPlus" type="button" class="w-8 h-8 rounded-full bg-[#eefaf3] hover:bg-[#dcfce7] text-[#15803d] font-black text-xs border border-[#bbf7d0] transition active:scale-90">+1</button>
+              </div>
+            </div>
+
+            <!-- 對摺進度滑塊 -->
+            <div class="px-1">
+              <input id="foldSlider" type="range" min="0" max="100" value="0" class="w-full">
+              <div class="flex justify-between text-[11px] font-bold text-slate-400 mt-1">
+                <span>0%</span>
+                <span>25%</span>
+                <span>50%</span>
+                <span>75%</span>
+                <span>100%</span>
+              </div>
+            </div>
+
+            <!-- 對摺快捷操作按鈕 -->
+            <div class="grid grid-cols-3 gap-2">
+              <button id="btnFold0" type="button" class="py-1.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-50 hover:bg-sky-50 text-slate-700 hover:text-sky-700 border border-slate-200 transition active:scale-95 flex items-center justify-center gap-1">
+                <i class="fa-solid fa-rotate-left text-sky-500"></i>
+                <span>展開 (0%)</span>
+              </button>
+              <button id="btnFold50" type="button" class="py-1.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 transition active:scale-95 flex items-center justify-center gap-1">
+                <i class="fa-solid fa-book-open text-indigo-500"></i>
+                <span>半摺 (50%)</span>
+              </button>
+              <button id="btnFold100" type="button" class="py-1.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold bg-[#15803d] hover:bg-[#166534] text-white shadow-sm transition active:scale-95 flex items-center justify-center gap-1">
+                <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i>
+                <span>完全對摺 (100%)</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== 探究小提示教學彈窗 ==================== -->
+  <div id="tipsModal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 border-4 border-[#fde68a] shadow-2xl animate-pop">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-500 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-lightbulb"></i>
+          </div>
+          <h3 class="text-xl font-black text-slate-800">四年級「軸對稱圖形」探究秘訣</h3>
+        </div>
+        <button id="btnCloseTips" type="button" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-sm sm:text-base text-slate-600 leading-relaxed">
+        <div class="p-3.5 rounded-2xl bg-pink-50 border border-pink-100">
+          <p class="font-extrabold text-pink-700 mb-1">1. 什麼是「軸對稱圖形」？</p>
+          <p>把一個圖形沿著某一條直線對摺，如果直線兩側的部分能夠<strong class="text-pink-600">完全重合</strong>，這個圖形就是軸對稱圖形，這條直線叫做<strong class="text-pink-600">對稱軸</strong>（通常用虛線表示）。</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-100">
+          <p class="font-extrabold text-sky-700 mb-1">2. 動手實驗三步驟</p>
+          <ul class="list-disc list-inside space-y-1">
+            <li>先在左邊選擇你想挑戰的平面圖形。</li>
+            <li>拖曳粉紅虛線兩端的<strong class="text-pink-600">雙層圓點</strong>（或開啟「顯示所有對稱軸」直接點擊金色虛線選取）。</li>
+            <li>拉動綠色滑塊到 <strong class="text-emerald-600">100%</strong>，觀察兩邊有沒有完全重合！</li>
+          </ul>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-100">
+          <p class="font-extrabold text-amber-800 mb-1">3. 特別注意「平行四邊形」喔！</p>
+          <p>一般的平行四邊形無論怎麼對摺，兩邊都無法完全重合，所以它<strong>不是</strong>軸對稱圖形（有 0 條對稱軸）！</p>
+        </div>
+      </div>
+
+      <button id="btnConfirmTips" type="button" class="mt-5 w-full py-3 rounded-2xl bg-gradient-to-r from-[#f43f8e] to-[#e63973] text-white font-black text-base shadow-md hover:opacity-95 transition active:scale-98">
+        我知道了，開始動手探究！
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 核心互動邏輯腳本 ==================== -->
+  <script>
+    /**
+     * Web Audio 音效合成器（無需外部音效檔案）
+     */
+    const SoundFX = {
+      ctx: null,
+      enabled: true,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      playClick(freq = 560, duration = 0.05) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+        gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + duration);
+      },
+      playSnap() {
+        this.playClick(780, 0.045);
+      },
+      playSuccess() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          const t = this.ctx.currentTime + idx * 0.08;
+          osc.frequency.setValueAtTime(f, t);
+          gain.gain.setValueAtTime(0.14, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.22);
+        });
+      },
+      playMismatch() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        [330, 277.18].forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          const t = this.ctx.currentTime + idx * 0.11;
+          osc.frequency.setValueAtTime(f, t);
+          gain.gain.setValueAtTime(0.1, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.16);
+        });
+      }
+    };
+
+    /**
+     * 9 種四年級探究圖形定義（依指定順序排列）
+     */
+    const SHAPES = [
+      {
+        id: 'rectangle',
+        name: '長方形',
+        axisBadge: '2 條對稱軸',
+        desc: '對邊相等、四個角都是直角！試試沿著對角線摺摺看，兩邊能完全重合嗎？',
+        fill: 'rgba(245, 158, 11, 0.22)',
+        stroke: '#d97706',
+        axes: [{ angleDeg: 90 }, { angleDeg: 0 }],
+        svg: `<rect x="5" y="9" width="26" height="18" rx="1.5" fill="rgba(245,158,11,0.22)" stroke="#d97706" stroke-width="2.4"/>`
+      },
+      {
+        id: 'square',
+        name: '正方形',
+        axisBadge: '4 條對稱軸',
+        desc: '四條邊相等、四個角都是直角！除了上下、左右對摺，兩條對角線也是對稱軸喔！',
+        fill: 'rgba(14, 165, 233, 0.22)',
+        stroke: '#0284c7',
+        axes: [{ angleDeg: 90 }, { angleDeg: 45 }, { angleDeg: 0 }, { angleDeg: 135 }],
+        svg: `<rect x="7" y="7" width="22" height="22" rx="1.5" fill="rgba(14,165,233,0.22)" stroke="#0284c7" stroke-width="2.4"/>`
+      },
+      {
+        id: 'isosceles',
+        name: '等腰三角形',
+        axisBadge: '1 條對稱軸',
+        desc: '兩條腰一樣長！只有從頂角到底邊中點的那一條直線才是對稱軸喔！',
+        fill: 'rgba(244, 63, 142, 0.22)',
+        stroke: '#e11d48',
+        axes: [{ angleDeg: 90 }],
+        svg: `<polygon points="18,5 7,31 29,31" fill="rgba(244,63,142,0.2)" stroke="#e11d48" stroke-width="2.4" stroke-linejoin="round"/>`
+      },
+      {
+        id: 'equilateral',
+        name: '等邊三角形',
+        axisBadge: '3 條對稱軸',
+        desc: '三條邊都一樣長！試試將虛線連住「一個頂點」與「對邊中點」，共有 3 個方向喔！',
+        fill: 'rgba(244, 63, 142, 0.22)',
+        stroke: '#f43f8e',
+        axes: [{ angleDeg: 90 }, { angleDeg: 30 }, { angleDeg: 150 }],
+        svg: `<polygon points="18,6 6,29 30,29" fill="rgba(244,63,142,0.22)" stroke="#f43f8e" stroke-width="2.4" stroke-linejoin="round"/>`
+      },
+      {
+        id: 'parallelogram',
+        name: '平行四邊形',
+        axisBadge: '0 條對稱軸',
+        desc: '這是一個小陷阱！試試看無論怎麼旋轉或移動虛線，對摺後兩邊都無法完全重合喔！',
+        fill: 'rgba(234, 88, 12, 0.22)',
+        stroke: '#ea580c',
+        axes: [],
+        svg: `<polygon points="11,9 31,9 25,27 5,27" fill="rgba(234,88,12,0.22)" stroke="#ea580c" stroke-width="2.4" stroke-linejoin="round"/>`
+      },
+      {
+        id: 'hexagon',
+        name: '正六邊形',
+        axisBadge: '6 條對稱軸',
+        desc: '六條邊都相等！有 3 條穿過相對的頂點，還有 3 條穿過相對的邊中點，一共 6 條！',
+        fill: 'rgba(139, 92, 246, 0.22)',
+        stroke: '#7c3aed',
+        axes: [
+          { angleDeg: 90 },
+          { angleDeg: 60 },
+          { angleDeg: 30 },
+          { angleDeg: 0 },
+          { angleDeg: 150 },
+          { angleDeg: 120 }
+        ],
+        svg: `<polygon points="18,5 29,11.5 29,24.5 18,31 7,24.5 7,11.5" fill="rgba(139,92,246,0.22)" stroke="#7c3aed" stroke-width="2.4" stroke-linejoin="round"/>`
+      },
+      {
+        id: 'circle',
+        name: '圓形',
+        axisBadge: '無數條對稱軸',
+        desc: '無論你把虛線轉到哪一個角度，只要通過圓心，兩邊都能完全重合，共有無數條！',
+        fill: 'rgba(20, 184, 166, 0.22)',
+        stroke: '#0d9488',
+        axes: 'infinite',
+        svg: `<circle cx="18" cy="18" r="12" fill="rgba(20,184,166,0.22)" stroke="#0d9488" stroke-width="2.4"/>`
+      },
+      {
+        id: 'pentagon',
+        name: '正五邊形',
+        axisBadge: '5 條對稱軸',
+        desc: '五條邊與五個角都相等！每個頂點連到對邊中點都是一條對稱軸，共有 5 條喔！',
+        fill: 'rgba(16, 185, 129, 0.22)',
+        stroke: '#059669',
+        axes: [
+          { angleDeg: 90 },
+          { angleDeg: 54 },
+          { angleDeg: 18 },
+          { angleDeg: 342 },
+          { angleDeg: 306 }
+        ],
+        svg: `<polygon points="18,5 30,14 25,29 11,29 6,14" fill="rgba(16,185,129,0.22)" stroke="#059669" stroke-width="2.4" stroke-linejoin="round"/>`
+      },
+      {
+        id: 'octagon',
+        name: '正八邊形',
+        axisBadge: '8 條對稱軸',
+        desc: '八條邊與八個角都相等！4 條連接相對頂點，4 條連接相對邊中點，共有 8 條對稱軸！',
+        fill: 'rgba(37, 99, 235, 0.20)',
+        stroke: '#2563eb',
+        axes: [
+          { angleDeg: 90 },
+          { angleDeg: 67.5 },
+          { angleDeg: 45 },
+          { angleDeg: 22.5 },
+          { angleDeg: 0 },
+          { angleDeg: 157.5 },
+          { angleDeg: 135 },
+          { angleDeg: 112.5 }
+        ],
+        svg: `<polygon points="13,5 23,5 31,13 31,23 23,31 13,31 5,23 5,13" fill="rgba(37,99,235,0.2)" stroke="#2563eb" stroke-width="2.4" stroke-linejoin="round"/>`
+      }
+    ];
+
+    /**
+     * 核心應用程式狀態
+     */
+    const state = {
+      currentShapeId: 'equilateral',
+      lineCenter: { x: 0, y: 0 },
+      lineAngleDeg: 90,
+      lineHalfLength: null,
+      foldPercent: 0,
+      snapEnabled: true,
+      showAllAxes: false,
+      draggingHandle: null,
+      hoveredHandle: null,
+      hoveredAxisIndex: null,
+      canvasWidth: 800,
+      canvasHeight: 420,
+      lastCelebrated: false
+    };
+
+    /**
+     * DOM 元素參考綁定
+     */
+    const canvas = document.getElementById('symmetryCanvas');
+    const ctx = canvas.getContext('2d');
+    const canvasWrapper = document.getElementById('canvasWrapper');
+    const shapeGrid = document.getElementById('shapeGrid');
+    const infoTitle = document.getElementById('infoTitle');
+    const infoAxisCountBadge = document.getElementById('infoAxisCountBadge');
+    const infoDesc = document.getElementById('infoDesc');
+    const btnAxesLeftText = document.getElementById('btnAxesLeftText');
+    const btnAxesTopText = document.getElementById('btnAxesTopText');
+    const hudAngle = document.getElementById('hudAngle');
+    const hudFold = document.getElementById('hudFold');
+    const snapBadge = document.getElementById('snapBadge');
+    const resultBanner = document.getElementById('resultBanner');
+    const resultIcon = document.getElementById('resultIcon');
+    const resultText = document.getElementById('resultText');
+    const angleSlider = document.getElementById('angleSlider');
+    const angleReadout = document.getElementById('angleReadout');
+    const foldSlider = document.getElementById('foldSlider');
+    const foldReadout = document.getElementById('foldReadout');
+    const chkSnap = document.getElementById('chkSnap');
+
+    function getCurrentShape() {
+      return SHAPES.find(s => s.id === state.currentShapeId) || SHAPES[1];
+    }
+
+    /**
+     * 渲染左側 3x3 圖形選擇卡片
+     */
+    function renderShapeButtons() {
+      shapeGrid.innerHTML = '';
+      SHAPES.forEach(shape => {
+        const isActive = shape.id === state.currentShapeId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `shape-card rounded-2xl p-2 sm:p-2.5 border-2 flex flex-col items-center justify-center gap-1 cursor-pointer ${
+          isActive ? 'active border-[#f43f8e] bg-[#fdf2f8]' : 'border-slate-200 bg-white hover:border-pink-200'
+        }`;
+        btn.innerHTML = `
+          <svg class="w-8 h-8 sm:w-9 sm:h-9" viewBox="0 0 36 36" fill="none">${shape.svg}</svg>
+          <span class="text-xs sm:text-[13px] font-extrabold text-slate-700 leading-tight text-center">${shape.name}</span>
+        `;
+        btn.addEventListener('click', () => {
+          SoundFX.playClick(640, 0.05);
+          selectShape(shape.id);
+        });
+        shapeGrid.appendChild(btn);
+      });
+    }
+
+    /**
+     * 切換選擇圖形並重置虛線為預設豎直狀態
+     */
+    function selectShape(shapeId) {
+      state.currentShapeId = shapeId;
+      state.lineCenter = { x: 0, y: 0 };
+      state.lineAngleDeg = 90;
+      state.lineHalfLength = null;
+      state.foldPercent = 0;
+      state.hoveredAxisIndex = null;
+      state.lastCelebrated = false;
+
+      const shape = getCurrentShape();
+      infoTitle.textContent = shape.name;
+      infoAxisCountBadge.textContent = shape.axisBadge;
+      infoDesc.textContent = shape.desc;
+
+      renderShapeButtons();
+      syncControlsUI();
+      drawScene();
+    }
+
+    /**
+     * 計算當前圖形的多邊形頂點、關鍵吸附頂點、邊中點與外接半徑
+     */
+    function getShapeGeometry(shapeId) {
+      const baseScale = Math.min(state.canvasWidth, state.canvasHeight) * 0.34;
+      const r = Math.max(85, Math.min(145, baseScale));
+
+      const makeRegularPoly = (sides, radius, startAngleDeg = -90) => {
+        const pts = [];
+        for (let i = 0; i < sides; i++) {
+          const rad = ((startAngleDeg + (360 / sides) * i) * Math.PI) / 180;
+          pts.push({ x: Math.cos(rad) * radius, y: Math.sin(rad) * radius });
+        }
+        return pts;
+      };
+
+      const computeMidpoints = (pts) => {
+        const mids = [];
+        for (let i = 0; i < pts.length; i++) {
+          const a = pts[i];
+          const b = pts[(i + 1) % pts.length];
+          mids.push({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+        }
+        return mids;
+      };
+
+      let polygon = [];
+      let vertices = [];
+      let midpoints = [];
+      let radius = r;
+
+      switch (shapeId) {
+        case 'equilateral': {
+          // 質心置於 (0,0)
+          polygon = makeRegularPoly(3, r * 1.12, -90);
+          vertices = [...polygon];
+          midpoints = computeMidpoints(polygon);
+          radius = r * 1.12;
+          break;
+        }
+        case 'isosceles': {
+          const topY = -r * 1.15;
+          const botY = r * 0.85;
+          const halfW = r * 0.72;
+          polygon = [
+            { x: 0, y: topY },
+            { x: halfW, y: botY },
+            { x: -halfW, y: botY }
+          ];
+          vertices = [...polygon];
+          midpoints = computeMidpoints(polygon);
+          radius = r * 1.15;
+          break;
+        }
+        case 'square': {
+          const half = r * 0.84;
+          polygon = [
+            { x: -half, y: -half },
+            { x: half, y: -half },
+            { x: half, y: half },
+            { x: -half, y: half }
+          ];
+          vertices = [...polygon];
+          midpoints = computeMidpoints(polygon);
+          radius = Math.hypot(half, half);
+          break;
+        }
+        case 'rectangle': {
+          const hw = r * 1.16;
+          const hh = r * 0.72;
+          polygon = [
+            { x: -hw, y: -hh },
+            { x: hw, y: -hh },
+            { x: hw, y: hh },
+            { x: -hw, y: hh }
+          ];
+          vertices = [...polygon];
+          midpoints = computeMidpoints(polygon);
+          radius = Math.hypot(hw, hh);
+          break;
+        }
+        case 'pentagon': {
+          polygon = makeRegularPoly(5, r * 1.04, -90);
+          vertices = [...polygon];
+          midpoints = computeMidpoints(polygon);
+          radius = r * 1.04;
+          break;
+        }
+        case 'hexagon': {
+          polygon = makeRegularPoly(6, r * 1.02, -90);
+          vertices = [...polygon];
+          midpoints = computeMidpoints(polygon);
+          radius = r * 1.02;
+          break;
+        }
+        case 'octagon': {
+          polygon = makeRegularPoly(8, r * 1.02, -90 + 22.5);
+          vertices = [...polygon];
+          midpoints = computeMidpoints(polygon);
+          radius = r * 1.02;
+          break;
+        }
+        case 'circle': {
+          const cr = r * 0.96;
+          polygon = makeRegularPoly(72, cr, -90);
+          vertices = [
+            { x: 0, y: -cr },
+            { x: cr, y: 0 },
+            { x: 0, y: cr },
+            { x: -cr, y: 0 }
+          ];
+          midpoints = [];
+          radius = cr;
+          break;
+        }
+        case 'parallelogram': {
+          const hw = r * 0.92;
+          const hh = r * 0.66;
+          const skew = r * 0.36;
+          polygon = [
+            { x: -hw + skew, y: -hh },
+            { x: hw + skew, y: -hh },
+            { x: hw - skew, y: hh },
+            { x: -hw - skew, y: hh }
+          ];
+          vertices = [...polygon];
+          midpoints = computeMidpoints(polygon);
+          radius = Math.hypot(hw + skew, hh);
+          break;
+        }
+      }
+
+      return { polygon, vertices, midpoints, radius };
+    }
+
+    /**
+     * 取得目前粉紅色可拖曳虛線的兩端點與法向量
+     */
+    function getLineEndpoints() {
+      const rad = (-state.lineAngleDeg * Math.PI) / 180;
+      const dir = { x: Math.cos(rad), y: Math.sin(rad) };
+      const normal = { x: -dir.y, y: dir.x };
+      const defaultHalfLen = Math.min(state.canvasWidth, state.canvasHeight) * 0.42;
+      const halfLen = state.lineHalfLength !== null ? state.lineHalfLength : defaultHalfLen;
+
+      return {
+        start: {
+          x: state.lineCenter.x + dir.x * halfLen,
+          y: state.lineCenter.y + dir.y * halfLen
+        },
+        end: {
+          x: state.lineCenter.x - dir.x * halfLen,
+          y: state.lineCenter.y - dir.y * halfLen
+        },
+        dir,
+        normal,
+        halfLen
+      };
+    }
+
+    /**
+     * Sutherland-Hodgman 半平面多邊形裁切，用於將圖形沿虛線分為固定半邊與翻摺半邊
+     */
+    function clipPolygonByHalfPlane(poly, p0, normal, keepPositive) {
+      const out = [];
+      const sign = keepPositive ? 1 : -1;
+      for (let i = 0; i < poly.length; i++) {
+        const curr = poly[i];
+        const next = poly[(i + 1) % poly.length];
+        const dCurr = ((curr.x - p0.x) * normal.x + (curr.y - p0.y) * normal.y) * sign;
+        const dNext = ((next.x - p0.x) * normal.x + (next.y - p0.y) * normal.y) * sign;
+
+        if (dCurr >= -1e-6) {
+          out.push(curr);
+        }
+        if ((dCurr > 1e-6 && dNext < -1e-6) || (dCurr < -1e-6 && dNext > 1e-6)) {
+          const t = dCurr / (dCurr - dNext);
+          out.push({
+            x: curr.x + (next.x - curr.x) * t,
+            y: curr.y + (next.y - curr.y) * t
+          });
+        }
+      }
+      return out;
+    }
+
+    /**
+     * 計算某點沿虛線翻折 foldPercent% 後的 2D 投影位置
+     */
+    function foldPoint(pt, p0, normal, foldPercent) {
+      const signedDist = (pt.x - p0.x) * normal.x + (pt.y - p0.y) * normal.y;
+      const theta = (foldPercent / 100) * Math.PI;
+      const newSignedDist = signedDist * Math.cos(theta);
+      const delta = newSignedDist - signedDist;
+      return {
+        x: pt.x + normal.x * delta,
+        y: pt.y + normal.y * delta
+      };
+    }
+
+    /**
+     * 判斷目前粉紅虛線是否真正為當前圖形的對稱軸
+     */
+    function checkIsTrueSymmetryAxis() {
+      const shape = getCurrentShape();
+      if (!shape.axes || (Array.isArray(shape.axes) && shape.axes.length === 0)) {
+        return false;
+      }
+
+      const centerDist = Math.hypot(state.lineCenter.x, state.lineCenter.y);
+      if (centerDist > 8) return false;
+
+      if (shape.axes === 'infinite') {
+        return true;
+      }
+
+      const normAngle = ((state.lineAngleDeg % 180) + 180) % 180;
+      return shape.axes.some(ax => {
+        const target = ((ax.angleDeg % 180) + 180) % 180;
+        const diff = Math.abs(normAngle - target);
+        const circularDiff = Math.min(diff, 180 - diff);
+        return circularDiff <= 2.5;
+      });
+    }
+
+    /**
+     * 繪製背景數學方格紙網格
+     */
+    function drawGridBackground() {
+      const w = state.canvasWidth;
+      const h = state.canvasHeight;
+      const step = 24;
+
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+
+      // 細網格線
+      ctx.beginPath();
+      ctx.strokeStyle = '#e2edf7';
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= w / 2; x += step) {
+        ctx.moveTo(x, -h / 2);
+        ctx.lineTo(x, h / 2);
+        if (x > 0) {
+          ctx.moveTo(-x, -h / 2);
+          ctx.lineTo(-x, h / 2);
+        }
+      }
+      for (let y = 0; y <= h / 2; y += step) {
+        ctx.moveTo(-w / 2, y);
+        ctx.lineTo(w / 2, y);
+        if (y > 0) {
+          ctx.moveTo(-w / 2, -y);
+          ctx.lineTo(w / 2, -y);
+        }
+      }
+      ctx.stroke();
+
+      // 中心十字基準線
+      ctx.beginPath();
+      ctx.strokeStyle = '#cbd9e8';
+      ctx.lineWidth = 1.4;
+      ctx.moveTo(-w / 2, 0);
+      ctx.lineTo(w / 2, 0);
+      ctx.moveTo(0, -h / 2);
+      ctx.lineTo(0, h / 2);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    /**
+     * 主繪圖場景函式
+     */
+    function drawScene() {
+      drawGridBackground();
+
+      const shape = getCurrentShape();
+      const geom = getShapeGeometry(shape.id);
+      const lineInfo = getLineEndpoints();
+
+      ctx.save();
+      ctx.translate(state.canvasWidth / 2, state.canvasHeight / 2);
+
+      if (state.showAllAxes) {
+        drawAllSymmetryAxesHint(shape, geom);
+      }
+
+      drawFoldableShape(shape, geom, lineInfo);
+      drawGeometryMarkers(geom);
+      drawInteractiveFoldLine(lineInfo);
+
+      ctx.restore();
+      updateHUDAndFeedback();
+    }
+
+    /**
+     * 計算「顯示所有對稱軸」時，每條橙色參考軸的適中長度與數字徽章位置
+     */
+    function getShownSymmetryAxisMetrics(geom, rad) {
+      const baseScale = Math.min(state.canvasWidth, state.canvasHeight) * 0.34;
+      const r = Math.max(85, Math.min(145, baseScale));
+      const badgeRadius = Math.min(
+        (geom.radius || r) + 34,
+        state.canvasWidth / 2 - 22,
+        state.canvasHeight / 2 - 22
+      );
+      const lineHalfLen = Math.max(60, badgeRadius - 15);
+      return { badgeRadius, lineHalfLen };
+    }
+
+    /**
+     * 繪製「顯示該圖所有對稱軸」提示線，並於外側加上 1、2、3... 數字徽章
+     */
+    function drawAllSymmetryAxesHint(shape, geom) {
+      ctx.save();
+
+      if (shape.axes === 'infinite') {
+        const len = (geom.radius || 110) + 22;
+        for (let deg = 0; deg < 180; deg += 15) {
+          const rad = (-deg * Math.PI) / 180;
+          ctx.beginPath();
+          ctx.setLineDash([5, 5]);
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.35)';
+          ctx.lineWidth = 1.6;
+          ctx.moveTo(-Math.cos(rad) * len, -Math.sin(rad) * len);
+          ctx.lineTo(Math.cos(rad) * len, Math.sin(rad) * len);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+        const badgeY = -(geom.radius || 110) - 26;
+        ctx.fillStyle = '#fef3c7';
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-52, badgeY - 13, 104, 26, 13);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#b45309';
+        ctx.font = '900 12px "Nunito", "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('無數條 (∞)', 0, badgeY);
+      } else if (Array.isArray(shape.axes) && shape.axes.length > 0) {
+        shape.axes.forEach((ax, idx) => {
+          const isHovered = state.hoveredAxisIndex === idx;
+          const rad = (-ax.angleDeg * Math.PI) / 180;
+          const dx = Math.cos(rad);
+          const dy = Math.sin(rad);
+          const { badgeRadius, lineHalfLen } = getShownSymmetryAxisMetrics(geom, rad);
+
+          const startX = -dx * lineHalfLen;
+          const startY = -dy * lineHalfLen;
+          const endX = dx * lineHalfLen;
+          const endY = dy * lineHalfLen;
+
+          ctx.beginPath();
+          ctx.setLineDash([7, 5]);
+          ctx.strokeStyle = isHovered ? 'rgba(217, 119, 6, 0.95)' : 'rgba(245, 158, 11, 0.65)';
+          ctx.lineWidth = isHovered ? 3.5 : 2.2;
+          ctx.moveTo(startX, startY);
+          ctx.lineTo(endX, endY);
+          ctx.stroke();
+
+          ctx.setLineDash([]);
+          const lx = dx * badgeRadius;
+          const ly = dy * badgeRadius;
+
+          ctx.save();
+          if (isHovered) {
+            ctx.beginPath();
+            ctx.arc(lx, ly, 16, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.35)';
+            ctx.fill();
+          }
+
+          ctx.beginPath();
+          ctx.arc(lx, ly, isHovered ? 12.5 : 11, 0, Math.PI * 2);
+          ctx.fillStyle = isHovered ? '#d97706' : '#f59e0b';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '900 12px "Nunito", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(idx + 1), lx, ly + 0.5);
+          ctx.restore();
+        });
+      }
+      ctx.restore();
+    }
+
+    /**
+     * 繪製靜止半邊與沿虛線翻摺半邊的多邊形動畫
+     */
+    function drawFoldableShape(shape, geom, lineInfo) {
+      const poly = geom.polygon;
+      const p0 = state.lineCenter;
+      const n = lineInfo.normal;
+
+      if (state.foldPercent <= 0.1) {
+        drawPolygonPath(poly);
+        ctx.fillStyle = shape.fill;
+        ctx.fill();
+        ctx.lineWidth = 3.2;
+        ctx.strokeStyle = shape.stroke;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        return;
+      }
+
+      const staticHalf = clipPolygonByHalfPlane(poly, p0, n, true);
+      const movingHalf = clipPolygonByHalfPlane(poly, p0, n, false);
+
+      // 1. 繪製原圖形淡色虛線輪廓底影
+      drawPolygonPath(poly);
+      ctx.fillStyle = 'rgba(226, 232, 240, 0.22)';
+      ctx.fill();
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.65)';
+      ctx.stroke();
+      ctx.restore();
+
+      // 2. 繪製固定不動的半邊
+      if (staticHalf.length >= 3) {
+        drawPolygonPath(staticHalf);
+        ctx.fillStyle = shape.fill;
+        ctx.fill();
+        ctx.lineWidth = 3.2;
+        ctx.strokeStyle = shape.stroke;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+      }
+
+      // 3. 繪製翻折過來的半邊
+      if (movingHalf.length >= 3) {
+        const foldedVerts = movingHalf.map(pt => foldPoint(pt, p0, n, state.foldPercent));
+        const sinTheta = Math.sin((state.foldPercent / 100) * Math.PI);
+
+        ctx.save();
+        if (sinTheta > 0.05) {
+          ctx.shadowColor = 'rgba(15, 23, 42, 0.22)';
+          ctx.shadowBlur = 14 * sinTheta;
+          ctx.shadowOffsetX = -6 * sinTheta * n.x;
+          ctx.shadowOffsetY = -6 * sinTheta * n.y;
+        }
+
+        drawPolygonPath(foldedVerts);
+        ctx.fillStyle = state.foldPercent > 50
+          ? 'rgba(244, 63, 142, 0.32)'
+          : shape.fill;
+        ctx.fill();
+
+        ctx.lineWidth = 3.2;
+        ctx.strokeStyle = state.foldPercent > 50 ? '#e63973' : shape.stroke;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function drawPolygonPath(pts) {
+      if (!pts || pts.length === 0) return;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) {
+        ctx.lineTo(pts[i].x, pts[i].y);
+      }
+      ctx.closePath();
+    }
+
+    /**
+     * 繪製圖形中心點、頂點與邊中點標記
+     */
+    function drawGeometryMarkers(geom) {
+      ctx.save();
+      const shape = getCurrentShape();
+
+      // 中心點
+      ctx.beginPath();
+      ctx.arc(0, 0, 4, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.75)';
+      ctx.fill();
+
+      // 邊中點小圓點
+      geom.midpoints.forEach(mp => {
+        ctx.beginPath();
+        ctx.arc(mp.x, mp.y, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = shape.stroke;
+        ctx.fill();
+      });
+
+      // 頂點白芯圓點
+      geom.vertices.forEach(vp => {
+        ctx.beginPath();
+        ctx.arc(vp.x, vp.y, 4.8, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = shape.stroke;
+        ctx.stroke();
+      });
+
+      ctx.restore();
+    }
+
+    /**
+     * 繪製可拖曳的粉紅色對稱虛線與兩端雙層圓點手把
+     */
+    function drawInteractiveFoldLine(lineInfo) {
+      const { start, end } = lineInfo;
+
+      ctx.save();
+
+      // 外層光暈線（滑鼠懸停或拖曳時高亮）
+      if (state.draggingHandle || state.hoveredHandle) {
+        ctx.beginPath();
+        ctx.strokeStyle = 'rgba(244, 63, 142, 0.22)';
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'round';
+        ctx.moveTo(start.x, start.y);
+        ctx.lineTo(end.x, end.y);
+        ctx.stroke();
+      }
+
+      // 粉紅粗虛線主體
+      ctx.beginPath();
+      ctx.setLineDash([10, 8]);
+      ctx.strokeStyle = '#f43f8e';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.moveTo(start.x, start.y);
+      ctx.lineTo(end.x, end.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 繪製兩端雙層圓點手把
+      [
+        { pt: start, key: 'start' },
+        { pt: end, key: 'end' }
+      ].forEach(({ pt, key }) => {
+        const isActive = state.draggingHandle === key || state.hoveredHandle === key;
+        const outerR = isActive ? 22 : 18;
+        const midR = isActive ? 14 : 12;
+
+        // 最外層半透明光環
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, outerR, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(244, 63, 142, 0.16)';
+        ctx.fill();
+
+        // 中層粉紅圓圈
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, midR, 0, Math.PI * 2);
+        ctx.fillStyle = '#f43f8e';
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        // 中心白點
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+      });
+
+      ctx.restore();
+    }
+
+    /**
+     * 更新左上角 HUD 數據與底部對稱驗證結果橫幅
+     */
+    function updateHUDAndFeedback() {
+      const deg = Math.round(state.lineAngleDeg);
+      let label = `${deg}°`;
+      if (deg === 90 || deg === 270) label += ' (豎直)';
+      else if (deg === 0 || deg === 180 || deg === 360) label += ' (水平)';
+      else if (deg % 45 === 0) label += ' (斜向)';
+
+      hudAngle.textContent = label;
+      hudFold.textContent = `${Math.round(state.foldPercent)}%`;
+
+      if (state.foldPercent >= 98) {
+        const isSym = checkIsTrueSymmetryAxis();
+        resultBanner.classList.remove('hidden');
+
+        if (isSym) {
+          resultBanner.className = 'absolute bottom-3 left-1/2 -translate-x-1/2 pointer-events-none px-4 py-2 rounded-2xl shadow-lg border-2 text-xs sm:text-sm font-extrabold flex items-center gap-2 whitespace-nowrap bg-emerald-50 border-emerald-400 text-emerald-800 animate-pop';
+          resultIcon.className = 'fa-solid fa-circle-check text-emerald-600 text-base';
+          resultText.textContent = '太棒了！兩邊完全重合，這是一條對稱軸！';
+          if (!state.lastCelebrated) {
+            SoundFX.playSuccess();
+            state.lastCelebrated = true;
+          }
+        } else {
+          resultBanner.className = 'absolute bottom-3 left-1/2 -translate-x-1/2 pointer-events-none px-4 py-2 rounded-2xl shadow-lg border-2 text-xs sm:text-sm font-extrabold flex items-center gap-2 whitespace-nowrap bg-amber-50 border-amber-400 text-amber-900 animate-pop';
+          resultIcon.className = 'fa-solid fa-triangle-exclamation text-amber-500 text-base';
+          resultText.textContent = '兩邊沒有完全重合喔！再調整虛線位置試試看！';
+          if (!state.lastCelebrated) {
+            SoundFX.playMismatch();
+            state.lastCelebrated = true;
+          }
+        }
+      } else {
+        resultBanner.classList.add('hidden');
+        state.lastCelebrated = false;
+      }
+    }
+
+    /**
+     * 同步滑塊與數字讀數 UI
+     */
+    function syncControlsUI() {
+      const deg = Math.round(state.lineAngleDeg);
+      angleSlider.value = deg;
+      angleReadout.textContent = `${deg}°`;
+
+      const fold = Math.round(state.foldPercent);
+      foldSlider.value = fold;
+      foldReadout.textContent = `${fold}%`;
+
+      document.querySelectorAll('.preset-angle-btn').forEach(btn => {
+        const target = Number(btn.dataset.presetAngle);
+        const isMatch = deg % 180 === target % 180;
+        if (isMatch) {
+          btn.className = 'preset-angle-btn py-1.5 rounded-xl text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-300 transition active:scale-95';
+        } else {
+          btn.className = 'preset-angle-btn py-1.5 rounded-xl text-xs font-extrabold bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 transition active:scale-95';
+        }
+      });
+    }
+
+    /**
+     * 取得滑鼠/觸控相對於畫布中心的局部座標
+     */
+    function getPointerLocalPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: clientX - rect.left - state.canvasWidth / 2,
+        y: clientY - rect.top - state.canvasHeight / 2
+      };
+    }
+
+    /**
+     * 點到線段的最短距離
+     */
+    function pointToSegmentDist(p, a, b) {
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const lenSq = dx * dx + dy * dy;
+      if (lenSq === 0) return Math.hypot(p.x - a.x, p.y - a.y);
+      let t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / lenSq;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+    }
+
+    /**
+     * 檢測游標是否懸停在「顯示所有對稱軸」的金色虛線或數字徽章上
+     */
+    function hitTestShownSymmetryAxis(pt) {
+      if (!state.showAllAxes) return null;
+      const shape = getCurrentShape();
+      if (!Array.isArray(shape.axes) || shape.axes.length === 0) return null;
+
+      const geom = getShapeGeometry(shape.id);
+      let closestIdx = null;
+      let minDist = 18;
+
+      shape.axes.forEach((ax, idx) => {
+        const rad = (-ax.angleDeg * Math.PI) / 180;
+        const dx = Math.cos(rad);
+        const dy = Math.sin(rad);
+        const { badgeRadius, lineHalfLen } = getShownSymmetryAxisMetrics(geom, rad);
+
+        const lx = dx * badgeRadius;
+        const ly = dy * badgeRadius;
+        const badgeDist = Math.hypot(pt.x - lx, pt.y - ly);
+        if (badgeDist <= 18 && badgeDist < minDist) {
+          minDist = badgeDist;
+          closestIdx = idx;
+        }
+
+        const a = { x: -dx * lineHalfLen, y: -dy * lineHalfLen };
+        const b = { x: dx * lineHalfLen, y: dy * lineHalfLen };
+        const segDist = pointToSegmentDist(pt, a, b);
+        if (segDist <= 14 && segDist < minDist) {
+          minDist = segDist;
+          closestIdx = idx;
+        }
+      });
+
+      return closestIdx;
+    }
+
+    /**
+     * 吸附計算：自動吸附到關鍵頂點、邊中點與中心點，並保留使用者拉動的長度
+     */
+    function applySnapIfNeeded(targetPt, anchorPt) {
+      const dist = Math.max(45, Math.hypot(targetPt.x - anchorPt.x, targetPt.y - anchorPt.y));
+
+      if (!state.snapEnabled) {
+        snapBadge.classList.add('hidden');
+        return { snappedPt: targetPt, didSnap: false };
+      }
+
+      const shape = getCurrentShape();
+      const geom = getShapeGeometry(shape.id);
+      const snapTargets = [{ x: 0, y: 0 }, ...geom.vertices, ...geom.midpoints];
+
+      const dragAngle = Math.atan2(targetPt.y - anchorPt.y, targetPt.x - anchorPt.x);
+
+      let bestPt = targetPt;
+      let didSnap = false;
+
+      // 1. 優先檢查是否對準某個關鍵點（使射線穿過該關鍵點）
+      for (const kp of snapTargets) {
+        const dAnchorToKp = Math.hypot(kp.x - anchorPt.x, kp.y - anchorPt.y);
+        if (dAnchorToKp < 12) continue;
+        const kpAngle = Math.atan2(kp.y - anchorPt.y, kp.x - anchorPt.x);
+        const angleDiff = Math.abs(Math.atan2(Math.sin(dragAngle - kpAngle), Math.cos(dragAngle - kpAngle)));
+        if (angleDiff < 0.065) {
+          bestPt = {
+            x: anchorPt.x + Math.cos(kpAngle) * dist,
+            y: anchorPt.y + Math.sin(kpAngle) * dist
+          };
+          didSnap = true;
+          break;
+        }
+      }
+
+      // 2. 常見標準角度（0°, 30°, 45°, 60°, 90°, 120°, 135°, 150°）吸附
+      if (!didSnap) {
+        const deg = ((-dragAngle * 180) / Math.PI + 360) % 360;
+        const commonAngles = [0, 30, 45, 60, 90, 120, 135, 150, 180, 210, 225, 240, 270, 300, 315, 330];
+        for (const ca of commonAngles) {
+          if (Math.abs(deg - ca) < 2.2) {
+            const rad = (-ca * Math.PI) / 180;
+            bestPt = {
+              x: anchorPt.x + Math.cos(rad) * dist,
+              y: anchorPt.y + Math.sin(rad) * dist
+            };
+            didSnap = true;
+            break;
+          }
+        }
+      }
+
+      if (didSnap) {
+        snapBadge.classList.remove('hidden');
+      } else {
+        snapBadge.classList.add('hidden');
+      }
+      return { snappedPt: bestPt, didSnap };
+    }
+
+    /**
+     * 畫布滑鼠與觸控互動事件綁定
+     */
+    let dragStartOffset = { x: 0, y: 0 };
+    let wasSnappedLastFrame = false;
+
+    function handlePointerDown(e) {
+      const pt = getPointerLocalPos(e);
+      const { start, end } = getLineEndpoints();
+
+      const dStart = Math.hypot(pt.x - start.x, pt.y - start.y);
+      const dEnd = Math.hypot(pt.x - end.x, pt.y - end.y);
+
+      if (dStart <= 26) {
+        state.draggingHandle = 'start';
+        SoundFX.playClick(620, 0.04);
+        e.preventDefault();
+        return;
+      }
+      if (dEnd <= 26) {
+        state.draggingHandle = 'end';
+        SoundFX.playClick(620, 0.04);
+        e.preventDefault();
+        return;
+      }
+
+      // 檢查是否點擊了「顯示所有對稱軸」中的某一條金色對稱軸
+      const clickedAxisIdx = hitTestShownSymmetryAxis(pt);
+      if (clickedAxisIdx !== null) {
+        const shape = getCurrentShape();
+        const chosenAxis = shape.axes[clickedAxisIdx];
+        state.lineCenter = { x: 0, y: 0 };
+        state.lineAngleDeg = ((chosenAxis.angleDeg % 360) + 360) % 360;
+        state.hoveredAxisIndex = clickedAxisIdx;
+        SoundFX.playSnap();
+        syncControlsUI();
+        drawScene();
+        e.preventDefault();
+        return;
+      }
+
+      // 檢查是否點在粉紅虛線本體上進行平移
+      const dLine = pointToSegmentDist(pt, start, end);
+      if (dLine <= 16) {
+        state.draggingHandle = 'line';
+        dragStartOffset = {
+          x: pt.x - state.lineCenter.x,
+          y: pt.y - state.lineCenter.y
+        };
+        SoundFX.playClick(540, 0.04);
+        e.preventDefault();
+      }
+    }
+
+    function handlePointerMove(e) {
+      const pt = getPointerLocalPos(e);
+      const { start, end } = getLineEndpoints();
+
+      if (!state.draggingHandle) {
+        const dStart = Math.hypot(pt.x - start.x, pt.y - start.y);
+        const dEnd = Math.hypot(pt.x - end.x, pt.y - end.y);
+        const dLine = pointToSegmentDist(pt, start, end);
+
+        let nextHover = null;
+        let nextAxisHover = null;
+
+        if (dStart <= 26) {
+          nextHover = 'start';
+        } else if (dEnd <= 26) {
+          nextHover = 'end';
+        } else {
+          nextAxisHover = hitTestShownSymmetryAxis(pt);
+          if (nextAxisHover === null && dLine <= 16) {
+            nextHover = 'line';
+          }
+        }
+
+        if (nextHover !== state.hoveredHandle || nextAxisHover !== state.hoveredAxisIndex) {
+          state.hoveredHandle = nextHover;
+          state.hoveredAxisIndex = nextAxisHover;
+
+          if (nextHover === 'start' || nextHover === 'end' || nextAxisHover !== null) {
+            canvas.style.cursor = 'pointer';
+          } else if (nextHover === 'line') {
+            canvas.style.cursor = 'move';
+          } else {
+            canvas.style.cursor = 'default';
+          }
+          drawScene();
+        }
+        return;
+      }
+
+      e.preventDefault();
+
+      if (state.draggingHandle === 'line') {
+        let nx = pt.x - dragStartOffset.x;
+        let ny = pt.y - dragStartOffset.y;
+
+        if (state.snapEnabled && Math.hypot(nx, ny) < 14) {
+          nx = 0;
+          ny = 0;
+          snapBadge.classList.remove('hidden');
+          if (!wasSnappedLastFrame) SoundFX.playSnap();
+          wasSnappedLastFrame = true;
+        } else {
+          snapBadge.classList.add('hidden');
+          wasSnappedLastFrame = false;
+        }
+
+        const maxX = state.canvasWidth * 0.36;
+        const maxY = state.canvasHeight * 0.36;
+        state.lineCenter.x = Math.max(-maxX, Math.min(maxX, nx));
+        state.lineCenter.y = Math.max(-maxY, Math.min(maxY, ny));
+        drawScene();
+        return;
+      }
+
+      // 拖曳端點可同時旋轉角度與自由拉長／縮短虛線長度
+      const anchor = state.draggingHandle === 'start' ? end : start;
+      const { snappedPt, didSnap } = applySnapIfNeeded(pt, anchor);
+
+      if (didSnap && !wasSnappedLastFrame) {
+        SoundFX.playSnap();
+      }
+      wasSnappedLastFrame = didSnap;
+
+      const rad = Math.atan2(snappedPt.y - anchor.y, snappedPt.x - anchor.x);
+      const deg = ((-rad * 180) / Math.PI + 360) % 360;
+      const maxRadius = Math.hypot(state.canvasWidth / 2 - 18, state.canvasHeight / 2 - 18);
+
+      // 若中心點原本在原點附近，保持繞圖形中心旋轉並隨拖曳距離拉長或縮短
+      if (Math.hypot(state.lineCenter.x, state.lineCenter.y) < 12) {
+        const distFromCenter = Math.hypot(snappedPt.x, snappedPt.y);
+        state.lineHalfLength = Math.max(45, Math.min(maxRadius, distFromCenter));
+        state.lineCenter = { x: 0, y: 0 };
+        state.lineAngleDeg = state.draggingHandle === 'start' ? deg : (deg + 180) % 360;
+      } else {
+        const span = Math.hypot(snappedPt.x - anchor.x, snappedPt.y - anchor.y);
+        const newHalfLen = Math.max(45, Math.min(maxRadius, span / 2));
+        state.lineHalfLength = newHalfLen;
+        const dirSign = state.draggingHandle === 'start' ? 1 : -1;
+        const actualAngle = state.draggingHandle === 'start' ? deg : (deg + 180) % 360;
+        const actualRad = (-actualAngle * Math.PI) / 180;
+        state.lineAngleDeg = actualAngle;
+        state.lineCenter = {
+          x: anchor.x + Math.cos(actualRad) * newHalfLen * dirSign,
+          y: anchor.y + Math.sin(actualRad) * newHalfLen * dirSign
+        };
+      }
+
+      syncControlsUI();
+      drawScene();
+    }
+
+    function handlePointerUp() {
+      if (state.draggingHandle) {
+        state.draggingHandle = null;
+        snapBadge.classList.add('hidden');
+        wasSnappedLastFrame = false;
+        drawScene();
+      }
+    }
+
+    canvas.addEventListener('mousedown', handlePointerDown);
+    window.addEventListener('mousemove', handlePointerMove);
+    window.addEventListener('mouseup', handlePointerUp);
+
+    canvas.addEventListener('touchstart', handlePointerDown, { passive: false });
+    window.addEventListener('touchmove', handlePointerMove, { passive: false });
+    window.addEventListener('touchend', handlePointerUp);
+
+    /**
+     * 底部滑塊與按鈕控制綁定
+     */
+    angleSlider.addEventListener('input', (e) => {
+      state.lineAngleDeg = Number(e.target.value);
+      syncControlsUI();
+      drawScene();
+    });
+
+    document.getElementById('btnAngleMinus').addEventListener('click', () => {
+      state.lineAngleDeg = (Math.round(state.lineAngleDeg) - 1 + 360) % 360;
+      SoundFX.playClick(480, 0.04);
+      syncControlsUI();
+      drawScene();
+    });
+
+    document.getElementById('btnAnglePlus').addEventListener('click', () => {
+      state.lineAngleDeg = (Math.round(state.lineAngleDeg) + 1) % 360;
+      SoundFX.playClick(520, 0.04);
+      syncControlsUI();
+      drawScene();
+    });
+
+    document.querySelectorAll('.preset-angle-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.lineCenter = { x: 0, y: 0 };
+        state.lineAngleDeg = Number(btn.dataset.presetAngle);
+        SoundFX.playClick(600, 0.05);
+        syncControlsUI();
+        drawScene();
+      });
+    });
+
+    foldSlider.addEventListener('input', (e) => {
+      state.foldPercent = Number(e.target.value);
+      syncControlsUI();
+      drawScene();
+    });
+
+    document.getElementById('btnFoldMinus').addEventListener('click', () => {
+      state.foldPercent = Math.max(0, Math.round(state.foldPercent) - 1);
+      SoundFX.playClick(460, 0.04);
+      syncControlsUI();
+      drawScene();
+    });
+
+    document.getElementById('btnFoldPlus').addEventListener('click', () => {
+      state.foldPercent = Math.min(100, Math.round(state.foldPercent) + 1);
+      SoundFX.playClick(540, 0.04);
+      syncControlsUI();
+      drawScene();
+    });
+
+    // 平滑動畫過渡對摺進度
+    let foldAnimRaf = null;
+    function animateFoldTo(targetPercent) {
+      if (foldAnimRaf) cancelAnimationFrame(foldAnimRaf);
+      SoundFX.playClick(640, 0.06);
+      const step = () => {
+        const diff = targetPercent - state.foldPercent;
+        if (Math.abs(diff) <= 0.8) {
+          state.foldPercent = targetPercent;
+          syncControlsUI();
+          drawScene();
+          foldAnimRaf = null;
+          return;
+        }
+        state.foldPercent += diff * 0.22;
+        syncControlsUI();
+        drawScene();
+        foldAnimRaf = requestAnimationFrame(step);
+      };
+      foldAnimRaf = requestAnimationFrame(step);
+    }
+
+    document.getElementById('btnFold0').addEventListener('click', () => animateFoldTo(0));
+    document.getElementById('btnFold50').addEventListener('click', () => animateFoldTo(50));
+    document.getElementById('btnFold100').addEventListener('click', () => animateFoldTo(100));
+
+    // 自動吸附切換
+    chkSnap.addEventListener('change', (e) => {
+      state.snapEnabled = e.target.checked;
+      SoundFX.playClick(560, 0.05);
+    });
+
+    // 重置豎直虛線
+    document.getElementById('btnResetLine').addEventListener('click', () => {
+      state.lineCenter = { x: 0, y: 0 };
+      state.lineAngleDeg = 90;
+      state.lineHalfLength = null;
+      state.foldPercent = 0;
+      SoundFX.playClick(680, 0.06);
+      syncControlsUI();
+      drawScene();
+    });
+
+    // 顯示/隱藏所有對稱軸（左右兩個按鈕同步連動）
+    function toggleShowAllAxes() {
+      state.showAllAxes = !state.showAllAxes;
+      state.hoveredAxisIndex = null;
+      const label = state.showAllAxes ? '隱藏所有對稱軸' : '顯示該圖所有對稱軸';
+      btnAxesLeftText.textContent = label;
+      btnAxesTopText.textContent = label;
+      SoundFX.playClick(state.showAllAxes ? 720 : 480, 0.06);
+      drawScene();
+    }
+
+    document.getElementById('btnToggleAllAxesLeft').addEventListener('click', toggleShowAllAxes);
+    document.getElementById('btnToggleAllAxesTop').addEventListener('click', toggleShowAllAxes);
+
+    // 頂部工具列：全螢幕、音效開關、探究小提示彈窗
+    document.getElementById('btnFullscreen').addEventListener('click', () => {
+      SoundFX.playClick(600, 0.05);
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    document.getElementById('btnSound').addEventListener('click', () => {
+      SoundFX.enabled = !SoundFX.enabled;
+      const icon = document.getElementById('soundIcon');
+      const label = document.getElementById('soundLabel');
+      if (SoundFX.enabled) {
+        icon.className = 'fa-solid fa-volume-high text-sky-600';
+        label.textContent = '音效';
+        SoundFX.playClick(660, 0.06);
+      } else {
+        icon.className = 'fa-solid fa-volume-xmark text-slate-400';
+        label.textContent = '靜音';
+      }
+    });
+
+    const tipsModal = document.getElementById('tipsModal');
+    document.getElementById('btnTipsModal').addEventListener('click', () => {
+      SoundFX.playClick(620, 0.06);
+      tipsModal.classList.remove('hidden');
+    });
+    document.getElementById('btnCloseTips').addEventListener('click', () => {
+      SoundFX.playClick(480, 0.05);
+      tipsModal.classList.add('hidden');
+    });
+    document.getElementById('btnConfirmTips').addEventListener('click', () => {
+      SoundFX.playClick(560, 0.05);
+      tipsModal.classList.add('hidden');
+    });
+    tipsModal.addEventListener('click', (e) => {
+      if (e.target === tipsModal) tipsModal.classList.add('hidden');
+    });
+
+    /**
+     * 自適應高解析度 Canvas 尺寸設定
+     */
+    function resizeCanvas() {
+      const rect = canvasWrapper.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      state.canvasWidth = rect.width;
+      state.canvasHeight = rect.height;
+
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      drawScene();
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // 視窗載入後啟動應用程式
+    window.onload = function () {
+      selectShape('rectangle');
+      resizeCanvas();
+    };
+  </script>
+</body>
+</html>
